@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK from ZIP
 
 on:
   push:
@@ -20,10 +20,21 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Giai nen file zip
+        run: |
+          ZIP=$(ls *.zip | head -1)
+          echo "Dung file: $ZIP"
+          mkdir -p /tmp/proj
+          unzip -o "$ZIP" -d /tmp/proj
+          PROJ=$(dirname "$(find /tmp/proj -name settings.gradle.kts | head -1)")
+          echo "Thu muc project: $PROJ"
+          echo "PROJ=$PROJ" >> "$GITHUB_ENV"
+
       - name: Build debug APK
+        working-directory: ${{ env.PROJ }}
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
