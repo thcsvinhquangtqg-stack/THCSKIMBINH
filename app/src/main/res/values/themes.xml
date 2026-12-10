@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.YTPlaylist" parent="Theme.AppCompat.Light.DarkActionBar" />
+</resources>
